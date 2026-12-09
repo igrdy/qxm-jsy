@@ -12,9 +12,23 @@
   max-width: 680px;
 }
 
-/* 这两页以字为主，底图再退一档 */
+/* 这两页以字为主：底图退到很后面，长文不该和画面对打 */
 body .page-bg.loaded {
-  opacity: .26;
+  opacity: .18;
+}
+
+/* 文字页单独加深遮罩，主页面那张图在首屏该亮还是亮 */
+.page-veil {
+  background:
+    linear-gradient(180deg,
+      rgba(4, 10, 26, .93) 0%,
+      rgba(4, 10, 26, .88) 45%,
+      rgba(4, 10, 26, .93) 100%),
+    none;
+}
+
+body.light .page-veil {
+  background: rgba(246, 250, 255, .97);
 }
 
 body.light .page-bg.loaded {
@@ -128,7 +142,12 @@ body.light .page-bg.loaded {
   height: auto;
   object-fit: contain;
   border-radius: var(--r2);
-  box-shadow: var(--shadow-2);
+  /* 白底截图在蓝黑夜色里很亮，用一圈冷色发丝把它和背景分开 */
+  box-shadow: 0 0 0 1px var(--hair-2), var(--shadow-2);
+}
+
+body.light .shot .media img {
+  box-shadow: 0 0 0 1px var(--hair), var(--shadow-2);
 }
 
 /* ---------------- 信件 ---------------- */
@@ -196,33 +215,8 @@ body.light .page-bg.loaded {
   color: var(--fg-2);
 }
 
-/* ---------------- 进场：整页一次，不逐块 ---------------- */
-html.motion .letter {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity var(--t-enter) var(--ease-out),
-              transform var(--t-enter) var(--ease-out);
-}
-
-html.motion body.loaded .letter {
-  opacity: 1;
-  transform: none;
-}
-
-html.motion .doc-head > * {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity var(--t-enter) var(--ease-out),
-              transform var(--t-enter) var(--ease-out);
-}
-
-html.motion body.loaded .doc-head > * {
-  opacity: 1;
-  transform: none;
-}
-
-html.motion body.loaded .doc-head > *:nth-child(2) { transition-delay: 50ms; }
-html.motion body.loaded .doc-head > *:nth-child(3) { transition-delay: 100ms; }
+/* ---------------- 进场 ---------------- */
+/* 这两页的入场同样交给 main.js 的弹簧，CSS 不预先隐藏内容 */
 
 /* ---------------- 窄屏 ---------------- */
 @media (max-width: 560px) {
@@ -249,10 +243,4 @@ html.motion body.loaded .doc-head > *:nth-child(3) { transition-delay: 100ms; }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.motion .doc-head > *,
-  html.motion .letter {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
+/* 减动效由 main.js 统一判断（prefers-reduced-motion），这里不多写覆盖 */

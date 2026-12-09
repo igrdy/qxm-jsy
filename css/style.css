@@ -5,14 +5,13 @@
    世界：半梦半醒的走廊与窗 → Ink 色阶
    签名：段落之间一条带刻度的细线
 
-   做法（emil-design-eng）：
-   1. 层次用「半透明阴影 + 发丝内描边」，不用实线边框划分区块
-   2. 只在两处留玻璃：顶栏与资料卡；其余表面为半透明实色
-   3. 动效只做三件事：首屏进场、资料卡开合、按压/悬停反馈
-      不给每个区块加滚动淡入，那是噪音
-   4. 一条强缓出 cubic-bezier(.23, 1, .32, 1)，UI 动效 < 300ms
-   5. 间距 4px 网格；圆角 8 / 12 / 18 / 24，嵌套 = 外 - 内边距
-   6. 字重 400 / 500，层级靠字号、颜色与字距
+   做法（emil-design-eng + apple-design）：
+   1. 蓝白：夜色偏蓝不偏灰，强调色是系统蓝，主按钮蓝底白字
+   2. 层次用「半透明阴影 + 发丝内描边」，不用实线边框划分区块
+   3. 只在两处留玻璃：顶栏与资料卡；其余表面为半透明实色
+   4. 动效由 JS 弹簧驱动（阻尼比 + 响应），可打断、可从当前值续跑
+   5. 所有圆角走连续曲率 corner-shape: squircle（支持时）
+   6. 间距 4px 网格；圆角 8 / 12 / 18 / 24，嵌套 = 外 - 内边距
    ============================================================ */
 
 /* ============================================================
@@ -39,44 +38,43 @@
   --r3: 18px;
   --r4: 24px;
 
-  /* Ink 色阶（夜 / 天空 / 水） */
-  --ink-0: #06070c;
-  --ink-1: #0a0c12;
-  --ink-2: #11141c;
-  --ink-3: #1a1e28;
+  /* 蓝夜色阶（夜是偏蓝的黑，不是纯黑） */
+  --ink-0: #04070e;
+  --ink-1: #060b16;
+  --ink-2: #0b1424;
+  --ink-3: #122036;
 
-  --fg: #f2f4f8;
-  --fg-2: #b0b7c6;
-  --fg-3: #8a92a3;
+  --fg: #f3f7ff;
+  --fg-2: #a8b6cf;
+  --fg-3: #74849f;
 
   /* 发丝线：用阴影画，不占布局、不会和背景打架 */
-  --hair: rgba(242, 244, 248, .09);
-  --hair-2: rgba(242, 244, 248, .14);
+  --hair: rgba(210, 228, 255, .1);
+  --hair-2: rgba(210, 228, 255, .16);
 
   /* 表面 */
-  --surface: rgba(17, 20, 28, .72);
-  --surface-2: rgba(26, 30, 40, .62);
-  --surface-solid: #11141c;
+  --surface: rgba(10, 18, 33, .72);
+  --surface-2: rgba(16, 27, 46, .62);
+  --surface-solid: #0b1424;
 
   /* 阴影：一层贴地、一层空气 */
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
-  --shadow-2: 0 18px 40px -24px rgba(0, 0, 0, .85);
-  --shadow-3: 0 40px 80px -40px rgba(0, 0, 0, .95);
+  --shadow-1: 0 1px 2px rgba(2, 6, 16, .45);
+  --shadow-2: 0 18px 40px -24px rgba(2, 6, 16, .9);
+  --shadow-3: 0 40px 80px -40px rgba(2, 6, 16, 1);
 
-  /* 唯一的强调色：清醒梦的那一点冷光 */
-  --accent: #8fd0ea;
-  --accent-dim: rgba(143, 208, 234, .14);
-  --btn-hover: #ffffff;
+  /* 蓝白：清醒梦的那点冷光；主按钮用系统蓝 */
+  --accent: #5aa9ff;
+  --accent-strong: #0a84ff;
+  --accent-press: #0071e3;
+  --glow: rgba(90, 169, 255, .2);
+  --btn-hover: #2e96ff;
 
   /* 动效 */
   --ease-out: cubic-bezier(.23, 1, .32, 1);
-  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
-  --t-press: 120ms;
+  --t-press: 90ms;
   --t-hover: 160ms;
   --t-ui: 200ms;
-  --t-modal: 260ms;
   --t-exit: 160ms;
-  --t-enter: 280ms;
 
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
           "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
@@ -87,29 +85,31 @@
 }
 
 body.light {
-  --ink-0: #e9edf3;
-  --ink-1: #f6f8fb;
+  --ink-0: #e6eefb;
+  --ink-1: #f6f9ff;
   --ink-2: #ffffff;
-  --ink-3: #eef1f6;
+  --ink-3: #edf3fc;
 
-  --fg: #101725;
-  --fg-2: #4b5568;
-  --fg-3: #677184;
+  --fg: #0a1424;
+  --fg-2: #435169;
+  --fg-3: #67778f;
 
-  --hair: rgba(16, 23, 37, .1);
-  --hair-2: rgba(16, 23, 37, .2);
+  --hair: rgba(10, 20, 36, .09);
+  --hair-2: rgba(10, 20, 36, .16);
 
   --surface: rgba(255, 255, 255, .78);
   --surface-2: rgba(255, 255, 255, .62);
   --surface-solid: #ffffff;
 
-  --shadow-1: 0 1px 2px rgba(16, 23, 37, .08);
-  --shadow-2: 0 18px 40px -26px rgba(16, 23, 37, .3);
-  --shadow-3: 0 40px 80px -40px rgba(16, 23, 37, .34);
+  --shadow-1: 0 1px 2px rgba(10, 20, 36, .08);
+  --shadow-2: 0 18px 40px -26px rgba(10, 20, 36, .3);
+  --shadow-3: 0 40px 80px -40px rgba(10, 20, 36, .34);
 
-  --accent: #186a86;
-  --accent-dim: rgba(24, 106, 134, .1);
-  --btn-hover: #000000;
+  --accent: #0071e3;
+  --accent-strong: #0071e3;
+  --accent-press: #0062c4;
+  --glow: rgba(0, 113, 227, .1);
+  --btn-hover: #0062c4;
 
   color-scheme: light;
 }
@@ -128,11 +128,11 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 76px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(242, 244, 248, .18) transparent;
+  scrollbar-color: rgba(210, 228, 255, .2) transparent;
 }
 
 body.light {
-  scrollbar-color: rgba(16, 23, 37, .22) transparent;
+  scrollbar-color: rgba(10, 20, 36, .22) transparent;
 }
 
 body {
@@ -175,7 +175,7 @@ ul {
 
 ::selection {
   background: var(--accent);
-  color: var(--ink-0);
+  color: #ffffff;
 }
 
 :focus-visible {
@@ -241,7 +241,7 @@ ul {
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  filter: brightness(.62) saturate(.92);
+  filter: brightness(.52) saturate(.92);
   opacity: 0;
   transition: opacity 900ms var(--ease-out);
   pointer-events: none;
@@ -274,17 +274,39 @@ body.light .page-bg {
   pointer-events: none;
   background:
     linear-gradient(180deg,
-      rgba(6, 7, 12, .78) 0%,
-      rgba(6, 7, 12, .44) 22%,
-      rgba(6, 7, 12, .34) 46%,
-      rgba(6, 7, 12, .52) 78%,
-      rgba(6, 7, 12, .86) 100%),
-    radial-gradient(120% 80% at 50% 0%, rgba(6, 7, 12, 0) 40%, rgba(6, 7, 12, .5) 100%);
+      rgba(4, 10, 26, .82) 0%,
+      rgba(4, 10, 26, .52) 22%,
+      rgba(4, 10, 26, .62) 46%,
+      rgba(4, 10, 26, .66) 78%,
+      rgba(4, 10, 26, .9) 100%),
+    radial-gradient(120% 80% at 50% 0%, rgba(4, 10, 26, 0) 40%, rgba(4, 10, 26, .55) 100%);
 }
 
 /* 浅色不用渐变，均匀一层白，避免画面被压出斑驳的脏块 */
 body.light .page-veil {
-  background: rgba(247, 249, 252, .9);
+  background: rgba(246, 250, 255, .9);
+}
+
+/* 往下走之后材质变厚：首屏让画亮着，读字时把画压到后面 */
+.page-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(4, 10, 26, 0);
+  transition: background-color 420ms var(--ease-out);
+}
+
+body.deep .page-veil::after {
+  background: rgba(4, 10, 26, .3);
+}
+
+body.light .page-veil::after {
+  background: rgba(246, 250, 255, 0);
+}
+
+body.light.deep .page-veil::after {
+  background: rgba(246, 250, 255, .3);
 }
 
 /* ============================================================
@@ -298,6 +320,14 @@ body.light .page-veil {
   box-shadow: inset 0 -1px 0 var(--hair);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
+  transition: background-color var(--t-ui) var(--ease-out),
+              box-shadow var(--t-ui) var(--ease-out);
+}
+
+/* 滚动后才加重量：材质比之前厚一点，页面往下走时有交代 */
+.nav.scrolled {
+  box-shadow: inset 0 -1px 0 var(--hair),
+              0 14px 32px -26px rgba(2, 6, 16, .9);
 }
 
 .nav-inner {
@@ -349,8 +379,9 @@ body.light .page-veil {
   transition: color var(--t-hover) var(--ease-out);
 }
 
+/* 顶栏里的社区按钮沿用主按钮的蓝底白字 */
 .nav-links > a.btn {
-  color: var(--ink-1);
+  color: #ffffff;
 }
 
 .nav-toggle {
@@ -412,13 +443,19 @@ body.light .page-veil {
 }
 
 .btn:active {
-  transform: scale(.97);
+  transform: scale(.96);
 }
 
 .btn-primary {
-  background: var(--fg);
-  color: var(--ink-1);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .3);
+  background: var(--accent-strong);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22),
+              0 2px 10px -3px color-mix(in srgb, var(--accent-strong) 60%, transparent);
+}
+
+/* 按下时颜色再深一档，和缩放一起给出「按到了」的确认 */
+.btn-primary:active {
+  background: var(--accent-press);
 }
 
 .btn-quiet {
@@ -479,16 +516,31 @@ body.light .page-veil {
   z-index: 0;
   pointer-events: none;
   background: radial-gradient(56% 50% at 50% 46%,
-    rgba(6, 7, 12, .74) 0%,
-    rgba(6, 7, 12, .46) 46%,
-    rgba(6, 7, 12, 0) 76%);
+    rgba(4, 8, 18, .76) 0%,
+    rgba(4, 8, 18, .48) 46%,
+    rgba(4, 8, 18, 0) 76%);
 }
 
 body.light .hero::before {
   background: radial-gradient(56% 50% at 50% 46%,
-    rgba(247, 249, 252, .72) 0%,
-    rgba(247, 249, 252, .4) 50%,
-    rgba(247, 249, 252, 0) 78%);
+    rgba(246, 250, 255, .74) 0%,
+    rgba(246, 250, 255, .42) 50%,
+    rgba(246, 250, 255, 0) 78%);
+}
+
+/* 标题后面一团很淡的蓝，像屏幕自己的光，是整页唯一的「发光」 */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 0;
+  width: min(640px, 78vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(circle, var(--glow) 0%, transparent 62%);
+  opacity: .75;
 }
 
 .meta {
@@ -568,35 +620,21 @@ body.light .hero::before {
   }
 }
 
-/* 首屏进场：一次，短，错开 50ms；没有 JS 时内容始终可见 */
-html.motion .hero-copy > * {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity var(--t-enter) var(--ease-out),
-              transform var(--t-enter) var(--ease-out);
-}
-
-html.motion body.loaded .hero-copy > * {
-  opacity: 1;
-  transform: none;
-}
-
-html.motion body.loaded .hero-copy > *:nth-child(2) { transition-delay: 50ms; }
-html.motion body.loaded .hero-copy > *:nth-child(3) { transition-delay: 100ms; }
-html.motion body.loaded .hero-copy > *:nth-child(4) { transition-delay: 150ms; }
+/* 首屏进场由 JS 弹簧驱动（见 main.js）。
+   CSS 不预先隐藏任何内容：脚本没跑起来时，页面就是完整可读的。 */
 
 /* ============================================================
    8. 分隔线 —— 全站唯一的装饰：带刻度的细线
    ============================================================ */
 .rule {
   height: 5px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='5'%3E%3Cpath d='M0 .5H48' stroke='%23F2F4F8' stroke-opacity='.1'/%3E%3Cpath d='M24 .5v3' stroke='%23F2F4F8' stroke-opacity='.2'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='5'%3E%3Cpath d='M0 .5H48' stroke='%23D2E4FF' stroke-opacity='.11'/%3E%3Cpath d='M24 .5v3' stroke='%23D2E4FF' stroke-opacity='.22'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-position: center;
 }
 
 body.light .rule {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='5'%3E%3Cpath d='M0 .5H48' stroke='%23101725' stroke-opacity='.12'/%3E%3Cpath d='M24 .5v3' stroke='%23101725' stroke-opacity='.22'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='5'%3E%3Cpath d='M0 .5H48' stroke='%230A1424' stroke-opacity='.12'/%3E%3Cpath d='M24 .5v3' stroke='%230A1424' stroke-opacity='.24'/%3E%3C/svg%3E");
 }
 
 /* ============================================================
@@ -802,7 +840,8 @@ section {
 
 .clause .icon {
   margin-top: var(--s1);
-  color: var(--fg-3);
+  color: var(--fg-2);
+  opacity: .78;
 }
 
 .clause h3 {
@@ -987,21 +1026,17 @@ section {
   display: none;
 }
 
+/* 遮罩与面板都由 JS 弹簧逐帧驱动，这里不写 transition，
+   否则每一帧的写值都会被过渡再「缓」一次，拖动会发黏 */
 .sheet-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(4, 5, 9, .68);
+  background: rgba(3, 6, 14, .7);
   opacity: 0;
-  transition: opacity var(--t-exit) var(--ease-out);
-}
-
-.sheet.open .sheet-scrim {
-  opacity: 1;
-  transition: opacity var(--t-modal) var(--ease-out);
 }
 
 body.light .sheet-scrim {
-  background: rgba(16, 23, 37, .38);
+  background: rgba(10, 20, 36, .4);
 }
 
 /* 模态框从中心出现（它没有触发点，不必做 origin） */
@@ -1013,16 +1048,8 @@ body.light .sheet-scrim {
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hair-2), var(--shadow-3);
   opacity: 0;
-  transform: translateY(6px) scale(.97);
-  transition: opacity var(--t-exit) var(--ease-out),
-              transform var(--t-exit) var(--ease-out);
-}
-
-.sheet.open .sheet-panel {
-  opacity: 1;
-  transform: none;
-  transition: opacity var(--t-modal) var(--ease-out),
-              transform var(--t-modal) var(--ease-out);
+  transform-origin: 50% 50%;
+  overscroll-behavior: contain;
 }
 
 .sheet-panel:focus {
@@ -1231,18 +1258,29 @@ body.sheet-open {
     padding: 0;
   }
 
+  /* 手机端：底部抽屉。位置由 JS 逐帧写，松手时按速度决定关掉还是回弹 */
   .sheet-panel {
     width: 100%;
+    padding-top: var(--s8);
     border-radius: var(--r4) var(--r4) 0 0;
     padding-bottom: max(var(--s6), env(safe-area-inset-bottom));
-    transform: translateY(100%);
-    transition: transform 300ms var(--ease-drawer);
     opacity: 1;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .sheet.open .sheet-panel {
-    transform: none;
-    transition: transform 300ms var(--ease-drawer);
+  /* 顶部那条小把手：告诉手指「这里可以拖」 */
+  .sheet-panel::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 999px;
+    background: var(--hair-2);
   }
 }
 
@@ -1279,8 +1317,9 @@ body.sheet-open {
     color: var(--fg);
   }
 
+  /* 当前区块用强调蓝，蓝白配色里这一点蓝最有用 */
   .nav-links > a.active {
-    color: var(--fg);
+    color: var(--accent);
   }
 
   .btn-primary:hover {
@@ -1301,11 +1340,11 @@ body.sheet-open {
   }
 
   .person:hover {
-    background: rgba(242, 244, 248, .045);
+    background: rgba(90, 169, 255, .07);
   }
 
   body.light .person:hover {
-    background: rgba(16, 23, 37, .035);
+    background: rgba(0, 113, 227, .05);
   }
 
   .person:hover .person-name {
@@ -1348,17 +1387,25 @@ body.sheet-open {
   }
 
   .sheet-panel {
-    background: rgba(20, 24, 33, .62);
+    background: rgba(14, 23, 40, .64);
     -webkit-backdrop-filter: blur(28px) saturate(180%);
     backdrop-filter: blur(28px) saturate(180%);
   }
 
+  .nav.scrolled {
+    background: rgba(6, 11, 22, .78);
+  }
+
   body.light .nav {
-    background: rgba(250, 251, 253, .72);
+    background: rgba(250, 252, 255, .72);
+  }
+
+  body.light .nav.scrolled {
+    background: rgba(250, 252, 255, .86);
   }
 
   body.light .sheet-panel {
-    background: rgba(255, 255, 255, .74);
+    background: rgba(255, 255, 255, .76);
   }
 }
 
@@ -1372,18 +1419,13 @@ body.sheet-open {
   }
 }
 
-/* 连续曲率：支持 corner-shape 的浏览器把圆角换成超椭圆，过渡更顺 */
+/* 连续曲率：有圆角的地方统一走超椭圆。
+   逐个点名容易漏掉新加的组件，这里直接给所有元素，
+   没有 border-radius 的元素不受影响。 */
 @supports (corner-shape: squircle) {
-  .btn,
-  .brand-mark,
-  .hero-mark,
-  .nav-toggle,
-  .person,
-  .person-avatar,
-  .sheet-panel,
-  .sheet-close,
-  .to-top,
-  .skip {
+  *,
+  *::before,
+  *::after {
     corner-shape: squircle;
   }
 }
@@ -1418,9 +1460,63 @@ html.theming .nav-links {
     transition-duration: .01ms !important;
   }
 
-  /* 减动效不是零动效：保留透明度变化，去掉位移 */
-  html.motion .hero-copy > * {
-    opacity: 1 !important;
-    transform: none !important;
+  /* 首屏进场由 JS 判断 prefers-reduced-motion，这里不用再兜底 */
+}
+
+/* ============================================================
+   22. Apple 细节：悬停抬升、跨页转场
+   ------------------------------------------------------------
+   动效主体（首屏、资料卡、图片墙）在 main.js 里用弹簧实现；
+   这里只放纯 CSS 能完成的反馈，以及同站跳转的衔接。
+   ============================================================ */
+
+.media img {
+  transition: box-shadow 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shot {
+    transition: transform 260ms var(--ease-out);
+  }
+
+  /* 抬 3px，不是放大：图会「浮」起来一点，但不改变阅读尺寸 */
+  .shot:hover {
+    transform: translateY(-3px);
+  }
+
+  .shot:hover .media img {
+    box-shadow: 0 0 0 1px var(--hair-2), var(--shadow-3);
+  }
+}
+
+/* 同站点内跳转：旧页淡出、新页淡入。不支持的浏览器直接跳，无副作用 */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: vt-fade-out 150ms ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: vt-fade-in 240ms var(--ease-out) both;
+}
+
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  .shot {
+    transition: none;
   }
 }
