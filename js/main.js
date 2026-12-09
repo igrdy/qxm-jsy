@@ -594,7 +594,12 @@
 
       var projected = y + project(vy);
 
-      if (vy > 650 || projected > sheetH * 0.42) {
+      /* 三种情况才关：甩得够快、拖得够远，或者中等速度但投影会走掉大半 */
+      var shouldClose = vy > 700 ||
+        y > sheetH * 0.4 ||
+        (vy > 250 && projected > sheetH * 0.6);
+
+      if (shouldClose) {
         pendingHide = true;
         springFor('mobile').to(sheetH, vy);
       } else {
