@@ -1,24 +1,37 @@
 /* ============================================================
-   手记（html/notes.html）
-   复用 style.css 的 token，只补这一页的排版
+   子页面（html/misc.html、html/letter.html）
+   复用 style.css 的 token，只补这两页的排版
    ============================================================ */
 
 .doc {
-  max-width: 780px;
+  max-width: 760px;
 }
 
-/* 信件页比手记窄一点，导航/正文/页脚统一到这条线 */
+/* 信件页比图片页窄一点，导航/正文/页脚统一到这条线 */
 .doc-narrow {
-  max-width: 700px;
+  max-width: 680px;
 }
 
-/* 这一页字稀，底图比主页再淡一档，别让画抢了字 */
+/* 这两页以字为主，底图再退一档 */
 body .page-bg.loaded {
-  opacity: .12;
+  opacity: .26;
 }
 
 body.light .page-bg.loaded {
-  opacity: .05;
+  opacity: .08;
+}
+
+.nav-back {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--fg-2);
+  transition: color var(--t-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-back:hover {
+    color: var(--fg);
+  }
 }
 
 .doc-head {
@@ -27,29 +40,18 @@ body.light .page-bg.loaded {
 
 .doc-head h1 {
   margin-block: var(--s4) var(--s5);
-  font-size: clamp(44px, 6vw, 68px);
+  font-size: clamp(42px, 5.6vw, 64px);
   font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -.03em;
+  line-height: 1.08;
+  letter-spacing: -.035em;
 }
 
 .doc-sub {
-  max-width: 36em;
-  font-size: 17px;
+  max-width: 34em;
+  font-size: 16px;
   line-height: 1.8;
   color: var(--fg-2);
   text-wrap: pretty;
-}
-
-.nav-back {
-  margin-left: auto;
-  font-size: 13px;
-  color: var(--fg-2);
-  transition: color var(--fast) var(--ease);
-}
-
-.nav-back:hover {
-  color: var(--fg);
 }
 
 /* ---------------- 图片墙 ---------------- */
@@ -65,6 +67,11 @@ body.light .page-bg.loaded {
   min-width: 0;
 }
 
+/* 只有一张时占满整行，别让图缩在半边 */
+.gallery > .shot:only-child {
+  grid-column: 1 / -1;
+}
+
 .gallery-empty {
   grid-column: 1 / -1;
   padding-block: var(--s12);
@@ -75,50 +82,74 @@ body.light .page-bg.loaded {
 .shot-name {
   display: block;
   margin-bottom: var(--s2);
-  color: var(--fg-2);
+  color: var(--fg-3);
   word-break: break-all;
 }
 
 .shot .media {
+  width: fit-content;
+  max-width: 100%;
   aspect-ratio: auto;
+  background: none;
+  box-shadow: none;
   border-radius: var(--r2);
 }
 
-.shot .media--empty {
-  aspect-ratio: 16 / 10;
-  border-color: rgba(238, 240, 245, .2);
-  background: rgba(11, 13, 20, .38);
+.media a {
+  display: block;
 }
 
-body.light .shot .media--empty {
-  border-color: rgba(17, 24, 39, .22);
-  background: rgba(255, 255, 255, .55);
+/* 图片位：暂时没有素材时用文字占位，换成图片时只替换里面的内容 */
+.media {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r3);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hair), var(--shadow-1);
+  overflow: hidden;
+}
+
+.media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.shot .media--empty {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
 }
 
 .shot .media img {
+  width: auto;
+  max-width: 100%;
   height: auto;
   object-fit: contain;
+  border-radius: var(--r2);
+  box-shadow: var(--shadow-2);
 }
 
 /* ---------------- 信件 ---------------- */
 .letter {
-  max-width: 700px;
+  max-width: 680px;
   padding-block: var(--s20) var(--s16);
 }
 
 .letter h1 {
   margin-bottom: var(--s10);
-  font-size: clamp(30px, 4vw, 40px);
+  font-size: clamp(28px, 3.6vw, 38px);
   font-weight: 500;
   line-height: 1.35;
-  letter-spacing: -.02em;
+  letter-spacing: -.025em;
   text-align: center;
 }
 
 .letter p {
   margin-bottom: var(--s4);
   font-size: 16px;
-  line-height: 2;
+  line-height: 1.95;
   color: var(--fg-2);
   text-indent: 2em;
   text-wrap: pretty;
@@ -165,39 +196,33 @@ body.light .shot .media--empty {
   color: var(--fg-2);
 }
 
+/* ---------------- 进场：整页一次，不逐块 ---------------- */
 html.motion .letter {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity var(--t-exit) var(--ease-in),
-              transform var(--t-exit) var(--ease-in);
+  transform: translateY(8px);
+  transition: opacity var(--t-enter) var(--ease-out),
+              transform var(--t-enter) var(--ease-out);
 }
 
 html.motion body.loaded .letter {
   opacity: 1;
   transform: none;
+}
+
+html.motion .doc-head > * {
+  opacity: 0;
+  transform: translateY(8px);
   transition: opacity var(--t-enter) var(--ease-out),
               transform var(--t-enter) var(--ease-out);
 }
 
-/* ---------------- 进场 ---------------- */
-html.motion .doc-head > *,
-html.motion .shot {
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity var(--t-exit) var(--ease-in),
-              transform var(--t-exit) var(--ease-in);
-}
-
-html.motion body.loaded .doc-head > *,
-html.motion .shot.in {
+html.motion body.loaded .doc-head > * {
   opacity: 1;
   transform: none;
-  transition: opacity var(--t-enter) var(--ease-out),
-              transform var(--t-enter) var(--ease-out);
 }
 
-html.motion body.loaded .doc-head > *:nth-child(2) { transition-delay: 60ms; }
-html.motion body.loaded .doc-head > *:nth-child(3) { transition-delay: 120ms; }
+html.motion body.loaded .doc-head > *:nth-child(2) { transition-delay: 50ms; }
+html.motion body.loaded .doc-head > *:nth-child(3) { transition-delay: 100ms; }
 
 /* ---------------- 窄屏 ---------------- */
 @media (max-width: 560px) {
@@ -206,18 +231,27 @@ html.motion body.loaded .doc-head > *:nth-child(3) { transition-delay: 120ms; }
   }
 
   .doc-head h1 {
-    font-size: 44px;
+    font-size: 40px;
   }
 
   .gallery {
     grid-template-columns: 1fr;
     gap: var(--s8);
   }
+
+  .letter {
+    padding-block: var(--s16) var(--s12);
+  }
+
+  .letter p {
+    font-size: 15px;
+    line-height: 1.95;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html.motion .doc-head > *,
-  html.motion .shot {
+  html.motion .letter {
     opacity: 1 !important;
     transform: none !important;
   }

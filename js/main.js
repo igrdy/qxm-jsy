@@ -255,7 +255,10 @@
   }
 
   /* ============================================================
-     进场与翻页：首屏缓出进场，下面的文字块随滚动渐显渐隐
+     首屏进场：只在页面载入时跑一次
+     ------------------------------------------------------------
+     滚动淡入留给正文会让整页像幻灯片，这里不做；
+     正文始终可见，动效只服务于「开场」这件事。
      ============================================================ */
   function markLoaded() {
     document.body.classList.add('loaded');
@@ -269,42 +272,6 @@
 
   /* 图片迟迟不加载也不能把首屏文字卡住 */
   window.setTimeout(markLoaded, 1200);
-
-  var revealObserver = null;
-
-  function reveal(el, index) {
-    el.style.setProperty('--d', Math.min(index || 0, 5) * 45 + 'ms');
-
-    if (revealObserver) {
-      revealObserver.observe(el);
-    } else {
-      el.classList.add('in');
-    }
-  }
-
-  var revealEls = document.querySelectorAll(
-    '.head, .person, .clause, .specs > div, .specs-note, .team-note, ' +
-    '.about-copy, .shot'
-  );
-
-  if ('IntersectionObserver' in window) {
-    revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        /* 进场加 in，离场撤掉，方向由 CSS 的缓动区分：进 460ms 缓出，出 180ms 加速 */
-        entry.target.classList.toggle('in', entry.isIntersecting);
-      });
-    }, { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
-
-    revealEls.forEach(function (el, i) {
-      var parent = el.parentElement;
-      var index = parent ? Array.prototype.indexOf.call(parent.children, el) : i;
-      reveal(el, index);
-    });
-  } else {
-    revealEls.forEach(function (el) {
-      el.classList.add('in');
-    });
-  }
 
   /* ============================================================
      杂项图片墙：按 images/misc/manifest.js 生成，有几张图就几格
@@ -349,15 +316,6 @@
         fig.appendChild(cap);
         fig.appendChild(box);
         gallery.appendChild(fig);
-
-        /* 卡片刚插入时高度还是 0，观察器会判成不可见并一直不触发，
-           所以这里直接错峰淡入，不走观察器 */
-        (function (el, delay) {
-          el.style.setProperty('--d', Math.min(delay, 5) * 45 + 'ms');
-          window.requestAnimationFrame(function () {
-            el.classList.add('in');
-          });
-        }(fig, i));
       });
     }
   }
