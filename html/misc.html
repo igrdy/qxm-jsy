@@ -3,25 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="晓逸·随风的杂项：制作进度、设定稿、各类临时图片。">
 <title>杂项 · 晓逸·随风</title>
 <link rel="icon" href="../icon.png" type="image/png">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/notes.css">
+<script>
+  try {
+    if (localStorage.getItem('letsgal-theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+</script>
 </head>
 <body data-assets="../images/">
-
-<div class="page-bg" id="pageBg" aria-hidden="true"></div>
-<div class="page-veil" aria-hidden="true"></div>
 
 <a class="skip" href="#main">跳到正文</a>
 
 <header class="nav">
   <div class="container nav-inner">
     <a class="brand" href="../index.html">
-      <img class="brand-mark" src="../images/members/10967.jpg" alt="" width="28" height="28">
+      <img class="brand-mark" src="../images/members/10967.jpg" alt="" width="24" height="24">
       <span>晓逸·随风</span>
     </a>
     <a class="nav-back" href="../index.html">返回主页</a>
@@ -32,12 +36,10 @@
 
   <section class="doc-head">
     <div class="container">
-      <p class="meta">临时文件 · 随时增补</p>
+      <p class="eyebrow">临时文件 · 随时增补</p>
       <h1>杂项</h1>
     </div>
   </section>
-
-  <div class="rule" aria-hidden="true"></div>
 
   <div class="container">
     <div class="gallery" id="miscGallery"></div>
@@ -50,14 +52,11 @@
     <div class="footer-inner">
       <p>晓逸·随风 · 十人同人制作组</p>
       <div class="footer-links">
-        <a class="footer-doc" href="../index.html">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
-          回主页
-        </a>
-        <button class="link-btn" id="themeToggle">浅色</button>
+        <a class="footer-doc" href="../index.html">回主页</a>
+        <button class="link-btn" id="themeToggle">深色</button>
       </div>
     </div>
-    <p class="footer-ver mono">ver 0.94-652fd2b7</p>
+    <p class="footer-ver mono">ver 1.04-7a97f98b</p>
   </div>
 </footer>
 

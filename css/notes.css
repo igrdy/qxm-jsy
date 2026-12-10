@@ -12,34 +12,12 @@
   max-width: 680px;
 }
 
-/* 这两页以字为主：底图退到很后面，长文不该和画面对打 */
-body .page-bg.loaded {
-  opacity: .18;
-}
-
-/* 文字页单独加深遮罩，主页面那张图在首屏该亮还是亮 */
-.page-veil {
-  background:
-    linear-gradient(180deg,
-      rgba(4, 10, 26, .93) 0%,
-      rgba(4, 10, 26, .88) 45%,
-      rgba(4, 10, 26, .93) 100%),
-    none;
-}
-
-body.light .page-veil {
-  background: rgba(246, 250, 255, .97);
-}
-
-body.light .page-bg.loaded {
-  opacity: .08;
-}
-
 .nav-back {
   margin-left: auto;
+  flex: none;
   font-size: 13px;
   color: var(--fg-2);
-  transition: color var(--t-hover) var(--ease-out);
+  transition: color var(--t-hover) var(--ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -48,22 +26,25 @@ body.light .page-bg.loaded {
   }
 }
 
+/* ---------------- 页头 ---------------- */
 .doc-head {
-  padding-block: var(--s24) var(--s16);
+  padding-block: clamp(56px, 9vw, 104px) clamp(28px, 4vw, 48px);
+  text-align: center;
 }
 
 .doc-head h1 {
-  margin-block: var(--s4) var(--s5);
-  font-size: clamp(42px, 5.6vw, 64px);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -.035em;
+  margin-top: var(--s3);
+  font-size: clamp(40px, 6.4vw, 72px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -.04em;
 }
 
 .doc-sub {
   max-width: 34em;
-  font-size: 16px;
-  line-height: 1.8;
+  margin: var(--s4) auto 0;
+  font-size: 17px;
+  line-height: 1.7;
   color: var(--fg-2);
   text-wrap: pretty;
 }
@@ -72,8 +53,8 @@ body.light .page-bg.loaded {
 .gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s10) var(--s8);
-  padding-block: var(--s12) var(--s16);
+  gap: clamp(24px, 3vw, 40px) clamp(20px, 3vw, 32px);
+  padding-block: var(--s4) clamp(64px, 8vw, 112px);
 }
 
 .shot {
@@ -81,21 +62,25 @@ body.light .page-bg.loaded {
   min-width: 0;
 }
 
-/* 只有一张时占满整行，别让图缩在半边 */
+/* 只有一张时居中，并收一档宽度：整行通栏的截图在黑底上太重 */
 .gallery > .shot:only-child {
   grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  max-width: 860px;
 }
 
 .gallery-empty {
   grid-column: 1 / -1;
   padding-block: var(--s12);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--fg-3);
 }
 
 .shot-name {
   display: block;
-  margin-bottom: var(--s2);
+  margin-bottom: var(--s3);
+  font-size: 12px;
   color: var(--fg-3);
   word-break: break-all;
 }
@@ -106,79 +91,66 @@ body.light .page-bg.loaded {
   aspect-ratio: auto;
   background: none;
   box-shadow: none;
-  border-radius: var(--r2);
 }
 
 .media a {
   display: block;
 }
 
-/* 图片位：暂时没有素材时用文字占位，换成图片时只替换里面的内容 */
 .media {
-  aspect-ratio: 16 / 10;
-  border-radius: var(--r3);
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--hair), var(--shadow-1);
+  border-radius: var(--r2);
   overflow: hidden;
 }
 
 .media img {
   display: block;
-  width: 100%;
-  height: auto;
-  object-fit: cover;
-}
-
-.shot .media--empty {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--hair-2);
-}
-
-.shot .media img {
   width: auto;
   max-width: 100%;
   height: auto;
   object-fit: contain;
   border-radius: var(--r2);
-  /* 白底截图在蓝黑夜色里很亮，用一圈冷色发丝把它和背景分开 */
-  box-shadow: 0 0 0 1px var(--hair-2), var(--shadow-2);
+  background: var(--card-2);
+  /* 白底截图放在白页上会化掉，用一圈发丝把它框住 */
+  box-shadow: 0 0 0 1px var(--hair), var(--shadow-1);
 }
 
-body.light .shot .media img {
-  box-shadow: 0 0 0 1px var(--hair), var(--shadow-2);
+.shot .media--empty {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
 }
 
 /* ---------------- 信件 ---------------- */
 .letter {
   max-width: 680px;
-  padding-block: var(--s20) var(--s16);
+  padding-block: clamp(64px, 9vw, 112px) clamp(64px, 8vw, 96px);
 }
 
 .letter h1 {
-  margin-bottom: var(--s10);
-  font-size: clamp(28px, 3.6vw, 38px);
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -.025em;
+  margin-bottom: var(--s12);
+  font-size: clamp(30px, 4.4vw, 42px);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -.03em;
   text-align: center;
 }
 
 .letter p {
-  margin-bottom: var(--s4);
-  font-size: 16px;
-  line-height: 1.95;
-  color: var(--fg-2);
+  margin-bottom: 1.1em;
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--fg);
   text-indent: 2em;
   text-wrap: pretty;
 }
 
 .letter h2 {
-  margin-block: var(--s8) var(--s4);
-  font-size: 18px;
-  font-weight: 500;
+  margin-block: 2.2em .8em;
+  font-size: 20px;
+  font-weight: 600;
   line-height: 1.5;
+  letter-spacing: -.01em;
   color: var(--fg);
 }
 
@@ -188,7 +160,8 @@ body.light .shot .media img {
 
 .letter-cry {
   margin-block: var(--s6);
-  font-size: 17px;
+  font-size: 19px;
+  font-weight: 500;
   color: var(--fg);
 }
 
@@ -198,12 +171,12 @@ body.light .shot .media img {
 }
 
 .letter-sign {
-  margin-top: var(--s5);
+  margin-top: var(--s6);
   text-align: right;
 }
 
 .letter-sign p {
-  margin-bottom: var(--s2);
+  margin-bottom: var(--s1);
   font-size: 14px;
   line-height: 1.8;
   color: var(--fg-3);
@@ -211,26 +184,24 @@ body.light .shot .media img {
 }
 
 .letter-motto {
-  margin-top: var(--s4);
+  margin-top: var(--s5);
   color: var(--fg-2);
 }
-
-/* ---------------- 进场 ---------------- */
-/* 这两页的入场同样交给 main.js 的弹簧，CSS 不预先隐藏内容 */
 
 /* ---------------- 窄屏 ---------------- */
 @media (max-width: 560px) {
   .doc-head {
-    padding-block: var(--s16) var(--s12);
+    padding-block: var(--s16) var(--s10);
   }
 
   .doc-head h1 {
-    font-size: 40px;
+    font-size: 38px;
   }
 
   .gallery {
     grid-template-columns: 1fr;
     gap: var(--s8);
+    padding-bottom: var(--s16);
   }
 
   .letter {
@@ -238,9 +209,7 @@ body.light .shot .media img {
   }
 
   .letter p {
-    font-size: 15px;
-    line-height: 1.95;
+    font-size: 16px;
+    line-height: 1.9;
   }
 }
-
-/* 减动效由 main.js 统一判断（prefers-reduced-motion），这里不多写覆盖 */

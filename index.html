@@ -3,24 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="晓逸·随风，十个人的同人制作组，正在制作视觉小说《清醒梦》。">
 <title>晓逸·随风 · 视觉小说《清醒梦》</title>
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="css/style.css">
+<script>
+  /* 在第一帧之前决定主题，避免深色用户先看到一闪的白 */
+  try {
+    if (localStorage.getItem('letsgal-theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+</script>
 </head>
 <body>
-
-<div class="page-bg" id="pageBg" aria-hidden="true"></div>
-<div class="page-veil" aria-hidden="true"></div>
 
 <a class="skip" href="#main">跳到正文</a>
 
 <header class="nav" id="navbar">
   <div class="container nav-inner">
     <a class="brand" href="#top">
-      <img class="brand-mark" src="images/members/10967.jpg" alt="" width="28" height="28">
+      <img class="brand-mark" src="images/members/10967.jpg" alt="" width="24" height="24">
       <span>晓逸·随风</span>
     </a>
 
@@ -44,47 +49,42 @@
   <section class="hero" id="top">
     <div class="container hero-inner">
       <div class="hero-copy">
-        <p class="meta">视觉小说 · 制作中</p>
-        <div class="hero-title">
-          <img class="hero-mark" src="images/logo/keyvisual.webp" alt="" width="76" height="76">
-          <h1>清醒梦</h1>
-        </div>
+        <p class="eyebrow">视觉小说 · 制作中</p>
+        <img class="hero-mark" src="images/logo/keyvisual.webp" alt="" width="88" height="88">
+        <h1>清醒梦</h1>
         <p class="hero-sub">十个人的同人制作组，自己写、自己画、自己配，背景取材除外，进度见社区。</p>
         <div class="actions">
           <a class="btn btn-primary" href="#about">了解故事</a>
-          <a class="btn btn-quiet" href="#circle">认识制作组</a>
+          <a class="cta" href="#circle">认识制作组
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
         </div>
       </div>
 
-      <a class="hero-cue mono" href="#about">
+      <a class="hero-cue" href="#about">
         向下
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15"/><path d="m5 12 7 7 7-7"/></svg>
       </a>
     </div>
   </section>
 
+  <section class="band--alt" id="about">
+    <div class="container narrow about">
+      <h2 class="eyebrow">简介</h2>
+      <p class="statement">在逐渐同质化的游戏公司任职的男主——小逸，逐渐已经丧失了追求美好的动力。</p>
 
-  <div class="rule" aria-hidden="true"></div>
-
-  <section id="about">
-    <div class="container about">
-      <div class="about-copy">
-        <h2>简介</h2>
-        <p class="about-lead">在逐渐同质化的游戏公司任职的男主——小逸，逐渐已经丧失了追求美好的动力。</p>
+      <div class="prose">
         <p>就在这个时候，神秘的猫耳美少女——迎风，突然出现。小逸回想起了过去曾遗忘的某件事情：其实他和迎风是青梅竹马。</p>
         <p>与突然再会的猫耳美少女青梅竹马，开启甜蜜而温馨的同居日常。然而，在逐渐趋于平静的日常中，小逸也隐约察觉到了某些事情。</p>
 
-        <ul class="about-questions">
+        <ul class="questions">
           <li>为什么迎风的头上长着猫耳</li>
           <li>为什么她会突然再次出现</li>
           <li>过去的那段时间里，自己与迎风初次相识的时候，究竟发生了什么</li>
         </ul>
       </div>
-
     </div>
   </section>
-
-  <div class="rule" aria-hidden="true"></div>
 
   <section id="circle">
     <div class="container">
@@ -97,7 +97,7 @@
         <a class="person person--lead" href="https://c.avg-engine.com/creator/6a9576f90790bef6a53c352d" target="_blank" rel="noopener"
            data-name="喵小逸" data-role="企划 · 配音（男二）" data-uid="10967" data-avatar="images/members/10967.jpg"
            data-bio="《清醒梦》的企划，统筹剧本方向与整体进度，也在剧里配男二。二五届高中生，坚持手搓，不走 AI 生成。">
-          <img class="person-avatar" src="images/members/10967.jpg" alt="" width="56" height="56" loading="lazy">
+          <img class="person-avatar" src="images/members/10967.jpg" alt="" width="52" height="52" loading="lazy">
           <span class="person-body">
             <span class="person-top">
               <span class="person-name">喵小逸</span>
@@ -235,9 +235,7 @@
     </div>
   </section>
 
-  <div class="rule" aria-hidden="true"></div>
-
-  <section id="engine">
+  <section class="band--ink" id="engine">
     <div class="container">
       <div class="head">
         <h2>引擎</h2>
@@ -290,12 +288,14 @@
     </div>
   </section>
 
-  <div class="container">
-    <a class="misc-row" href="html/misc.html">
-      <span class="misc-row-text">一些杂七杂八的东西都在这里</span>
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
-    </a>
-  </div>
+  <section class="misc">
+    <div class="container">
+      <a class="misc-row" href="html/misc.html">
+        <span class="misc-row-text">一些杂七杂八的东西都在这里</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+    </div>
+  </section>
 
 </main>
 
@@ -304,11 +304,11 @@
     <div class="footer-inner">
       <p>晓逸·随风 · 十人同人制作组</p>
       <div class="footer-links">
-        <button class="link-btn" id="themeToggle">浅色</button>
+        <button class="link-btn" id="themeToggle">深色</button>
         <a href="https://avg-engine.com" target="_blank" rel="noopener">avg-engine.com</a>
       </div>
     </div>
-    <p class="footer-ver mono">ver 0.94-652fd2b7</p>
+    <p class="footer-ver mono">ver 1.04-7a97f98b</p>
   </div>
 </footer>
 

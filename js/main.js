@@ -1,13 +1,13 @@
 /* ============================================================
    晓逸·随风 — Main Script
    ------------------------------------------------------------
-   动效取自 apple-design 的四条：
+   动效取自 apple-design：
    1. 反馈落在 pointerdown 上，不等 click（按压缩放由 CSS :active 给）
-   2. 资料卡从被点的那一行「长」出来：transform-origin 跟着来源走
-   3. 手机端资料卡可以拖，松手按松手速度决定关掉还是回弹，
+   2. 进场与显影都由弹簧驱动，没有固定时长，随时可打断
+   3. 资料卡从被点的那一行「长」出来：transform-origin 跟着来源走
+   4. 手机端资料卡可以拖，松手按松手速度决定关掉还是回弹，
       拖动过程 1:1 跟手，越过顶部时给阻尼
-   4. 弹簧用「阻尼比 + 响应」两个参数，没有固定时长，
-      所以随时可以打断、从当前值续跑
+   5. 首屏随滚动轻轻上移退场，是页面的开场收束
    ============================================================ */
 (function () {
   'use strict';
@@ -124,12 +124,17 @@
     return api;
   }
 
-  /* 匀速进场：位移 + 极轻的缩放，结束把内联样式还回去 */
-  function enter(el, delay, distance) {
+  /* 进场：位移 + 一点点缩放，结束把内联样式还回去。
+     文本块不缩放（缩放会让字在动画中发虚），所以留了开关。 */
+  function enter(el, delay, distance, withScale) {
     if (reducedMotion.matches) return;
 
+    var scale = withScale !== false;
+
     el.style.opacity = '0';
-    el.style.transform = 'translateY(' + distance + 'px) scale(.99)';
+    el.style.transform = scale
+      ? 'translateY(' + distance + 'px) scale(.985)'
+      : 'translateY(' + distance + 'px)';
     el.style.willChange = 'opacity, transform';
 
     window.setTimeout(function () {
@@ -137,13 +142,15 @@
         value: 0,
         target: 1,
         damping: 0.92,
-        response: 0.48,
+        response: 0.5,
         precision: 0.002,
         onUpdate: function (p) {
           var v = clamp(p, 0, 1);
+          var y = (1 - v) * distance;
           el.style.opacity = String(v);
-          el.style.transform = 'translateY(' + ((1 - v) * distance).toFixed(2) +
-            'px) scale(' + (0.99 + v * 0.01).toFixed(4) + ')';
+          el.style.transform = scale
+            ? 'translateY(' + y.toFixed(2) + 'px) scale(' + (0.985 + v * 0.015).toFixed(4) + ')'
+            : 'translateY(' + y.toFixed(2) + 'px)';
         },
         onRest: function () {
           el.style.opacity = '';
@@ -155,57 +162,28 @@
   }
 
   /* ============================================================
-     页面底图：每次随机一张，加载完再淡入
-     ============================================================ */
-  var pageBg = document.getElementById('pageBg');
-
-  if (pageBg) {
-    /* 子页面（html/）用 body[data-assets] 指回上层目录 */
-    var assets = document.body.getAttribute('data-assets') || 'images/';
-    var plate = Math.floor(Math.random() * 5) + 1;
-    var url = assets + 'plate-' + plate + '.webp';
-    var img = new Image();
-
-    img.onload = function () {
-      pageBg.style.backgroundImage = 'url("' + url + '")';
-      pageBg.classList.add('loaded');
-    };
-
-    img.src = url;
-  }
-
-  /* ============================================================
-     主题：默认深色，只有手动切到浅色才记住（不再跟随系统）
+     主题：默认白（中性 + 蓝），手动切成黑
+     ------------------------------------------------------------
+     深色的判定写在 <head> 的内联脚本里，这里只负责切换与记忆。
      ============================================================ */
   var themeToggle = document.getElementById('themeToggle');
-  var themeTimer = null;
 
-  function isLight() {
-    return document.body.classList.contains('light');
+  function isDark() {
+    return root.classList.contains('dark');
   }
 
   function syncThemeLabel() {
     if (!themeToggle) return;
-    themeToggle.textContent = isLight() ? '深色' : '浅色';
-  }
-
-  if (safeGet('letsgal-theme') === 'light') {
-    document.body.classList.add('light');
+    themeToggle.textContent = isDark() ? '浅色' : '深色';
   }
 
   syncThemeLabel();
 
   if (themeToggle) {
     themeToggle.addEventListener('click', function () {
-      root.classList.add('theming');
-      document.body.classList.toggle('light');
-      safeSet('letsgal-theme', isLight() ? 'light' : 'dark');
+      root.classList.toggle('dark');
+      safeSet('letsgal-theme', isDark() ? 'dark' : 'light');
       syncThemeLabel();
-
-      window.clearTimeout(themeTimer);
-      themeTimer = window.setTimeout(function () {
-        root.classList.remove('theming');
-      }, 320);
     });
   }
 
@@ -253,21 +231,35 @@
   }
 
   /* ============================================================
-     滚动：当前区块高亮 + 顶栏材质 + 回到顶部
+     滚动：顶栏材质、当前区块、回到顶部、首屏退场
      ============================================================ */
+  var hero = document.getElementById('top');
+  var heroCopy = document.querySelector('.hero-copy');
   var ticking = false;
 
   function onScroll() {
     var y = window.scrollY;
 
-    if (nav) nav.classList.toggle('scrolled', y > 8);
-    /* 离开首屏后底图退到后面，文字区始终压得住 */
-    document.body.classList.toggle('deep', y > 240);
+    if (nav) nav.classList.toggle('scrolled', y > 4);
     if (toTop) toTop.classList.toggle('show', y > 600);
+
+    /* 首屏随滚动上移并变淡：页面「开场」，不是永久的装饰 */
+    if (hero && heroCopy && !reducedMotion.matches) {
+      var h = hero.offsetHeight || 1;
+
+      if (y < h) {
+        var p = Math.min(y / (h * 0.85), 1);
+        heroCopy.style.transform = 'translate3d(0, ' + (-p * 56).toFixed(2) + 'px, 0)';
+        heroCopy.style.opacity = String(1 - p * 0.75);
+      } else {
+        heroCopy.style.transform = 'translate3d(0, -56px, 0)';
+        heroCopy.style.opacity = '0';
+      }
+    }
 
     var current = sections.length ? sections[0].id : '';
     sections.forEach(function (section) {
-      if (y + 120 >= section.offsetTop) current = section.id;
+      if (y + 100 >= section.offsetTop) current = section.id;
     });
 
     links.forEach(function (link) {
@@ -293,26 +285,58 @@
   }
 
   /* ============================================================
-     首屏 / 文档页进场
-     ------------------------------------------------------------
-     只在载入时跑一次；正文不做滚动淡入，那是噪音。
-     初始样式在这一帧写入，脚本没跑起来时页面仍然是完整的。
+     首屏进场：一次，短，错开
      ============================================================ */
   var heroItems = document.querySelectorAll('.hero-copy > *');
 
-  if (heroItems.length) {
-    heroItems.forEach(function (el, i) {
-      enter(el, 80 + i * 70, 18);
-    });
-  }
-
-  var docHead = document.querySelectorAll('.doc-head > *');
-  docHead.forEach(function (el, i) {
-    enter(el, 60 + i * 60, 16);
+  heroItems.forEach(function (el, i) {
+    enter(el, 60 + i * 70, 20, true);
   });
 
-  var letter = document.querySelector('.letter');
-  if (letter) enter(letter, 60, 14);
+  /* ============================================================
+     滚动显影
+     ------------------------------------------------------------
+     只做「进入视口时出现一次」，离开不重播。
+     先藏住再观察：脚本没跑时页面上什么都不缺。
+     ============================================================ */
+  var REVEAL = [
+    '.about .eyebrow',
+    '.statement',
+    '.prose > p',
+    '.questions',
+    '.head > *',
+    '.person',
+    '.team-note',
+    '.clause',
+    '.specs > div',
+    '.specs-note',
+    '.misc-row',
+    '.doc-head > *',
+    '.letter > *',
+    '.gallery-empty'
+  ].join(',');
+
+  var revealEls = document.querySelectorAll(REVEAL);
+
+  if (revealEls.length && 'IntersectionObserver' in window && !reducedMotion.matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+
+        var el = entry.target;
+        var parent = el.parentElement;
+        var idx = parent ? Array.prototype.indexOf.call(parent.children, el) : 0;
+
+        enter(el, Math.min(idx, 5) * 60, 16, false);
+        io.unobserve(el);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+
+    revealEls.forEach(function (el) {
+      el.style.opacity = '0';
+      io.observe(el);
+    });
+  }
 
   /* ============================================================
      成员资料卡
@@ -702,7 +726,7 @@
         gallery.appendChild(fig);
 
         /* 卡片刚插入时高度还是 0，不能等观察器，直接错峰淡入 */
-        enter(fig, 80 + Math.min(i, 8) * 55, 14);
+        enter(fig, 80 + Math.min(i, 6) * 60, 16, false);
       });
     }
   }
